@@ -3,13 +3,14 @@ import {timingSafeEqual,createHash} from 'node:crypto'
 import worker from '../worker/index.js'
 const digest=s=>createHash('sha256').update(s).digest()
 export default {async fetch(request){
+ const minimum=process.env.ADMIN_ALLOW_11_CHAR_PASSWORD==='true'?11:20
  const url=new URL(request.url)
  if(url.pathname==='/api/site'){url.pathname='/'+(url.searchParams.get('route')||'');url.searchParams.delete('route')}
- if(process.env.PUBLIC_PORTFOLIO!=='false' && (!process.env.BLOB_READ_WRITE_TOKEN || (process.env.ADMIN_PASSWORD||'').length<20) && !/^\/(admin|api|media)(\/|\.|$)/.test(url.pathname)){
+ if(process.env.PUBLIC_PORTFOLIO!=='false' && (!process.env.BLOB_READ_WRITE_TOKEN || (process.env.ADMIN_PASSWORD||'').length<minimum) && !/^\/(admin|api|media)(\/|\.|$)/.test(url.pathname)){
   return worker.fetch(new Request(url,{method:request.method}),{DB:{prepare:()=>({first:async()=>null})}})
  }
  const secret=process.env.ADMIN_PASSWORD
- if(!secret||secret.length<20||!process.env.BLOB_READ_WRITE_TOKEN)return new Response('Configure ADMIN_PASSWORD and BLOB_READ_WRITE_TOKEN in Vercel.',{status:503})
+ if(!secret||secret.length<minimum||!process.env.BLOB_READ_WRITE_TOKEN)return new Response('Configure ADMIN_PASSWORD and BLOB_READ_WRITE_TOKEN in Vercel.',{status:503})
  const expected='Basic '+Buffer.from('admin:'+secret).toString('base64')
  const owner=timingSafeEqual(digest(request.headers.get('authorization')||''),digest(expected))
  if(!owner&&(process.env.PUBLIC_PORTFOLIO==='false'||/^\/(admin|api)(\/|\.|$)/.test(url.pathname)))return new Response('Sign in as admin',{status:401,headers:{'WWW-Authenticate':'Basic realm="Portfolio", charset="UTF-8"','Cache-Control':'no-store'}})
