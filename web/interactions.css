@@ -1,0 +1,25 @@
+#cursorHalo{display:none!important}
+.lens-layer,.click-wave{pointer-events:none;position:fixed;z-index:2147483000;top:0;left:0;color:var(--cms-accent,#96c3ff)}
+.lens-layer{width:0;height:0}
+.focus-ring,.lens-layer>i{position:absolute;top:0;left:0;will-change:transform}
+.focus-ring:before,.focus-ring:after{content:"";position:absolute;translate:-50% -50%;width:28px;height:28px;border:1px solid currentColor;border-radius:50%;opacity:.72;transition:width .24s,height .24s,border-radius .24s,rotate .36s,background .2s}
+.focus-ring:after{opacity:0}
+.focus-ring[data-mode=link]:before{width:42px;height:42px;background:#8abaff1a;box-shadow:0 0 15px #76b1ff44}
+.focus-ring[data-mode=lens]:before{border-radius:8px;width:50px;height:50px;rotate:90deg;border-width:2px;clip-path:polygon(0 0,30% 0,30% 30%,70% 30%,70% 0,100% 0,100% 30%,70% 30%,70% 70%,100% 70%,100% 100%,70% 100%,70% 70%,30% 70%,30% 100%,0 100%,0 70%,30% 70%,30% 30%,0 30%);opacity:1;color:white}
+.focus-ring[data-mode=lens]:after{opacity:.75;width:21px;height:21px}
+.focus-ring span{position:absolute;translate:0 -50%;font:600 12px system-ui;color:#f4f8ff;padding:5px 9px;border:1px solid #91bcff80;background:#0a1425e8;border-radius:5px}
+.focus-ring span:empty{display:none}
+.lens-layer>i{border-radius:50%;background:currentColor;translate:-50% -50%;box-shadow:0 0 6px currentColor}
+.lens-layer:not(.moving)>i,.lens-layer[hidden],html:not([data-motion=cinematic]) .lens-layer>i{display:none}
+.click-wave{width:52px;height:52px;border:1px solid currentColor;border-radius:50%;translate:-50% -50%}
+@media (prefers-reduced-motion:no-preference){
+ html:not([data-motion=minimal]) .lit-card{background-image:radial-gradient(190px circle at var(--lx) var(--ly),color-mix(in srgb,var(--cms-accent,#95bcff) 13%,transparent),transparent);border-color:var(--cms-accent,#92bbff)}
+ html:not([data-motion=minimal]) :is(.metric,.side,.item,.quiet,.primary,.repo-link,.skill-icon,.award-emblem,.timeline-dot,.film-link,.contact-profile){transition:background-color .25s,border-color .25s,scale .25s,translate .25s,box-shadow .25s}
+ html:not([data-motion=minimal]) :is(.skill-card,.award-card,.timeline-item):is(:hover,:focus-within) :is(.skill-icon,.award-emblem,.timeline-dot){scale:1.12;box-shadow:0 0 20px #80aeff42}
+ html:not([data-motion=minimal]) :is(.metric,.contact-profile,.quiet,.repo-link,.film-link):is(:hover,:focus-visible){translate:0 -2px}
+ html:not([data-motion=minimal]) :is(button,a):active{scale:.975}
+ html:not([data-motion=minimal]) .item-editor{animation:editor-open .28s ease-out}
+ @keyframes editor-open{from{opacity:.3;translate:0 -8px}}
+}
+@media (prefers-reduced-motion:reduce),(pointer:coarse){.lens-layer{display:none!important}}
+html[data-motion=minimal] :is(.lens-layer,.click-wave){display:none!important}
