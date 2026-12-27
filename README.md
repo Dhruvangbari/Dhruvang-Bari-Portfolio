@@ -1,11 +1,8 @@
 # Dhruvang Bari portfolio
 
-Import the repository in Vercel with framework Other and Node 24. Use the included vercel.json. Set these environment variables in Vercel before deployment.
+The dhruvang-bari-studio project tracks main on Vercel. Pushes to main trigger production builds. Use Node 24 and npm ci. Run npm test before pushing.
 
-- DATABASE_URL — pooled PostgreSQL connection string with TLS from a dedicated database such as Neon. The app creates its tables on first use.
-- ADMIN_PASSWORD — unique random password of at least 20 characters. Keep secrets out of Git.
-- The portfolio is public by default. Set PUBLIC_PORTFOLIO=false to restrict the website. Source files remain public on GitHub. Without both credentials the site serves bundled content and disables admin access.
+## Editing
+Open /admin in a private window. Use admin and the production ADMIN_PASSWORD from Vercel. Close all private windows to clear browser credentials. Publish to save changes. Versions & backup provides rollback and export.
 
-Open /admin with username admin and the configured password. Start with the bundled content or import your original backup under Versions & backup. Verify photos and re-upload missing media separately. Upload limit is 4 MB per file.
-
-Run npm ci and npm test for local worker tests. These use SQLite. Verify saving, restoring and media on a private Vercel deployment with PostgreSQL before launch.
+Use a private Vercel Blob store with BLOB_READ_WRITE_TOKEN. Content and revisions are private. Uploaded media is served by its public /media URL. Uploads are limited to 4 MB each. Published edits take precedence over bundled content. Keep credentials out of Git. Set a unique ADMIN_PASSWORD of at least 20 characters in production and redeploy after rotation. Without credentials the site serves its bundled content and disables editing.
