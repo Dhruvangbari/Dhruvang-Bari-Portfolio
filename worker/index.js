@@ -1,3 +1,4 @@
+import {metadata,sitemap} from './seo.js'
 import {SCHEMA,DEFAULT_DOCUMENT,DEFAULT_HTML,ASSETS} from './files.js'
 const MAX_BODY=550_000;
 const json=(body,status=200,headers={})=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers}});
@@ -113,10 +114,12 @@ export default {async fetch(req,env){
    return error('Not found.',404);
   }
   if(path.startsWith('/media/')&&['GET','HEAD'].includes(req.method))return await serveMedia(req,env,path);
-  if((path==='/'||path==='/index.html')&&['GET','HEAD'].includes(req.method)){
+  if(path==='/index.html')return new Response(null,{status:308,headers:{Location:'/'}});
+  if((path==='/'||path==='/sitemap.xml')&&['GET','HEAD'].includes(req.method)){
    let doc=DEFAULT_DOCUMENT;
    try{doc=(await state(env)).document;}catch(e){console.error('Unable to read portfolio document',String(e));}
-   const html=DEFAULT_HTML.replace('__CMS_DOCUMENT__',()=>docJson({owner,document:doc}));
+   if(path==='/sitemap.xml')return new Response(req.method==='HEAD'?null:sitemap(doc),{headers:{'Content-Type':'application/xml; charset=utf-8'}});
+   const html=DEFAULT_HTML.replace(/__SEO_HEAD__|__CMS_DOCUMENT__/g,key=>key==='__SEO_HEAD__'?metadata(doc):docJson({owner,document:doc}));
    return new Response(req.method==='HEAD'?null:html,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
   }
   if(path==='/admin.html')return new Response(null,{status:302,headers:{Location:'/admin'}});

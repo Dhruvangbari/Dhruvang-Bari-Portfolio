@@ -19,6 +19,7 @@ export default {async fetch(request){
  if(owner){headers.set('oai-authenticated-user-id','owner');headers.set('oai-authenticated-user-email','owner@portfolio.invalid')}
  const req=new Request(url,{method:request.method,headers,...(request.body?{body:request.body,duplex:'half'}:{})})
  const out=await worker.fetch(req,{DB,BUCKET,PORTFOLIO_OWNER_EMAIL:'owner@portfolio.invalid'})
+ if(owner||url.searchParams.has('preview')||/^\/(admin|api)(\/|\.|$)/.test(url.pathname))out.headers.set('X-Robots-Tag','noindex, nofollow')
  out.headers.set('Cache-Control','private, no-store')
  return out
 }}

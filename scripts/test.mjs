@@ -20,3 +20,10 @@ const good=Uint8Array.from(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1
 const upload=await req('/api/admin/upload','POST',good,{'content-type':'image/png','x-file-name':'test.png'});assert.equal(upload.status,201);const f=await upload.json();assert.equal((await req(f.url)).status,200);assert.equal((await req(f.url,'GET',null,{Range:'bytes=0-4'})).status,206);assert.equal((await (await req('/api/admin/media')).json()).items.length,1);
 assert.equal((await req('/api/admin/content','PUT',JSON.stringify({version:1,document:original}),{'content-type':'application/json'})).status,200);
 console.log('PASS: owner authorization, distinct visitor access denial, original content, server persistence, version conflict, history, media upload validation, ranged media, restore');
+
+const searchHTML=await (await req('/')).text();
+assert.match(searchHTML,/<link rel="canonical" href="https:\/\/dhruvang-bari-studio.vercel.app\/">/);
+assert.equal(JSON.parse(searchHTML.match(/ld\+json">(.*?)<\/script>/)[1]).mainEntity.name,'Dhruvang Bari');
+assert.match(await (await req('/robots.txt')).text(),/Sitemap:/);
+assert.match(await (await req('/sitemap.xml')).text(),/<image:loc>/);
+assert.equal((await req('/index.html')).status,308);
