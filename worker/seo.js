@@ -11,7 +11,7 @@ export function metadata(doc){
  const person={'@type':'Person','@id':home+'#dhruvang',name:'Dhruvang Bari',url:home,image:photo,
  jobTitle:'Developer and drone photographer',homeLocation:{'@type':'Place',name:'Boisar, Palghar, Maharashtra, India'},
  knowsAbout:['Computer vision','ESP32','Internet of Things','Drone photography','Video editing'],
- sameAs:[565,566,567,568].map(i=>f[i+'_href']).filter(v=>/^https:\/\//.test(v))}
+ sameAs:[565,566,567].map(i=>f[i+'_href']).filter(v=>/^https:\/\//.test(v))}
  const schema={'@context':'https://schema.org','@type':'ProfilePage',url:home,name:f.page_title,mainEntity:person}
  return `<title>${title}</title>
 <meta name="description" content="${description}">

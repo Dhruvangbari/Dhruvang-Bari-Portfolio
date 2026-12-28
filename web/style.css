@@ -91,9 +91,6 @@
 @media(max-width:650px){.repo-filter{font-size:13px}.repo-content p{font-size:16px}}
 
 /* Creator studio and video gallery — load individual players only on request. */
-.youtube-mark{display:inline-grid;place-items:center;position:relative;width:22px;height:16px;flex:0 0 22px;border-radius:5px;background:#ff4353;box-shadow:0 0 14px #ff43531e}
-.youtube-mark:after{content:"";width:0;height:0;border-left:7px solid #fff;border-top:4px solid transparent;border-bottom:4px solid transparent;margin-left:2px}
-.contact-profile .youtube-mark{width:32px;height:23px;flex-basis:32px;border-radius:6px}.contact-profile .youtube-mark:after{border-left-width:9px;border-top-width:5px;border-bottom-width:5px}
 .contact-profiles{grid-template-columns:repeat(2,minmax(0,1fr))}
 .drone-feature{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);min-height:390px;border:1px solid #374a68;overflow:hidden;border-radius:17px;background:radial-gradient(ellipse at 95% 0%,#243758 0%,#151f2e 38%,#111722 75%);box-shadow:0 18px 60px #0004}
 .drone-feature-image{position:relative;min-height:390px;overflow:hidden;background:#172337}
@@ -106,7 +103,6 @@
 .film-toolkit{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 23px}
 .film-toolkit span{font-size:12px;font-weight:600;color:#afc9ff;border:1px solid #4a5c82;background:#1a2940;padding:4px 8px;border-radius:5px}
 .channel-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:36px 0 20px;padding:17px 20px;border:1px solid #2e394b;border-radius:12px;background:#101722}
-.channel-profile{display:flex;align-items:center;gap:13px;min-width:0}.youtube-mark.channel-mark{width:47px;height:34px;flex-basis:47px;border-radius:9px}.youtube-mark.channel-mark:after{border-left-width:13px;border-top-width:8px;border-bottom-width:8px}
 .channel-profile h3{margin:0;font-weight:750;font-size:21px;letter-spacing:-.025em;line-height:1.25}.channel-profile a{color:#a4b6d1;font-size:14px;overflow-wrap:anywhere;display:inline-block}
 .film-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;align-items:stretch}
 .film-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;background:#121823;border:1px solid #303b4d;border-radius:12px;transition:box-shadow .25s,border-color .25s,transform .25s}

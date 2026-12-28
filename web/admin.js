@@ -30,7 +30,7 @@ function field(f,values){
  if(f.kind==='select'){input=E('select');for(const [v,t] of f.options||[]){const option=E('option','',t);option.value=v;input.append(option);}input.value=val;input.onchange=()=>set(input.value);wrap.append(input);}
  else if(f.kind==='image'||f.kind==='video'){
    const grid=E('div','image-editor'),preview=E('img');preview.alt='Media preview';preview.loading='lazy';
-   const valueBox=E('div');input=E('input');input.type='text';input.placeholder=f.kind==='video'?'YouTube URL or uploaded video':'Image URL or upload';input.value=val;
+   const valueBox=E('div');input=E('input');input.type='text';input.placeholder=f.kind==='video'?'Video URL or uploaded video':'Image URL or upload';input.value=val;
    const update=()=>{const src=input.value.trim();if(f.kind==='image'){if(/^https:\/\/|^\/media\/|^assets\//.test(src))preview.src=src;else preview.removeAttribute('src');}else{preview.src='/assets/mobile/coast.webp';}};
    input.oninput=()=>{set(input.value);update();};update();const upl=B(f.kind==='video'?'Upload MP4 / WebM':'Upload image',()=>mediaPicker(url=>{input.value=url;set(url);update();},f.kind),'tiny');valueBox.append(input,upl);grid.append(preview,valueBox);wrap.append(grid);wrap.classList.add('wide');
  }else{

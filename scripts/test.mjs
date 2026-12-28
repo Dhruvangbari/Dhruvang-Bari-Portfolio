@@ -7,7 +7,7 @@ const req=(path,method='GET',body=null,headers={})=>worker.fetch(new Request(url
 assert.equal((await worker.fetch(new Request(url+'/api/admin/content'),env)).status,403);
 assert.equal((await worker.fetch(new Request(url+'/admin',{headers:{'oai-authenticated-user-id':'visitor','oai-authenticated-user-email':'visitor@example.test'}}),env)).status,403);
 assert.equal((await req('/admin')).status,200);
-let r=await req('/api/admin/content'),doc=await r.json();assert.equal(doc.version,0);assert.equal(doc.document.collections.repos.length,48);assert.equal(doc.document.collections.films.length,8);
+let r=await req('/api/admin/content'),doc=await r.json();assert.equal(doc.version,0);assert.equal(doc.document.collections.repos.length,48);assert.equal(doc.document.collections.films.length,0);
 let home=await (await req('/')).text();assert.match(home,/"owner":true/);assert.match(home,/cms-render\.js/);assert(!home.includes('__CMS_DOCUMENT__'));
 let original=structuredClone(doc.document);doc.document.fields.page_title='QA – Studio <test> $&';doc.document.theme.accent='#63e5da';
 let invalid=structuredClone(doc);invalid.document.theme.accent='red';assert.equal((await req('/api/admin/content','PUT',JSON.stringify(invalid),{'content-type':'application/json'})).status,400);

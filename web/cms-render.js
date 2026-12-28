@@ -37,7 +37,6 @@
   if(data.fields?.page_description)document.querySelector('meta[name=description]')?.setAttribute('content',data.fields.page_description);
   const map={};
   const categoryLabels={vision:'AI & Computer vision',iot:'Embedded & IoT',automation:'Industrial automation',web:'Web & Software',creative:'Creative technology',other:'Other repositories'};
-  function youtube(url){try{const u=new URL(url);let id;if(u.hostname==='youtu.be')id=u.pathname.split('/')[1];else if(['youtube.com','www.youtube.com','m.youtube.com'].includes(u.hostname)){id=u.searchParams.get('v')||u.pathname.match(/^\/(?:shorts|embed)\/([\w-]{11})/)?.[1];}return /^[\w-]{11}$/.test(id||'')?{id,kind:u.pathname.startsWith('/shorts/')?'shorts':'watch'}:null;}catch{return null;}}
   S.groups.forEach(g=>{
     const container=document.querySelector('[data-cms-collection="'+g.id+'"]');if(!container)return;
     const templates=Object.fromEntries([...container.children].filter(el=>el.dataset.cmsTemplate).map(el=>[el.dataset.cmsTemplate,el.cloneNode(true)]));
@@ -57,12 +56,11 @@
       }else if(g.id==='photos'){
         el.dataset.caption=vals.caption||el.dataset.caption;
       }else if(g.id==='films'){
-        const link=el.querySelector('.film-media'),dest=safe(vals.videoUrl),yt=youtube(dest),img=link.querySelector('img');
+        const link=el.querySelector('.film-media'),dest=safe(vals.videoUrl);if(!dest)continue;
         if(dest){
           const orig=link.href;link.href=dest;el.querySelector('.film-link').href=dest;
           link.setAttribute('aria-label','Watch '+title);link.dataset.videoTitle=title;
-          if(yt){const prev=link.dataset.videoId;link.dataset.videoId=yt.id;link.dataset.videoKind=yt.kind;const originalField=fields.find(f=>f.kind==='image');if(prev!==yt.id&&originalField&&vals[originalField.key]===originalField.default)img.src='https://i.ytimg.com/vi/'+yt.id+'/hqdefault.jpg';}
-          else{delete link.dataset.videoId;delete link.dataset.videoKind;if(dest.startsWith('/media/')||/\.(mp4|webm)(\?|$)/i.test(dest)){link.dataset.videoSrc=dest;el.querySelector('.film-link').textContent='Open video';}else el.querySelector('.film-link').textContent='Watch video';}
+          {delete link.dataset.videoId;delete link.dataset.videoKind;if(dest.startsWith('/media/')||/\.(mp4|webm)(\?|$)/i.test(dest)){link.dataset.videoSrc=dest;el.querySelector('.film-link').textContent='Open video';}else el.querySelector('.film-link').textContent='Watch video';}
         }
       }else if(g.id==='repos'){
         el.dataset.repoCategory=vals.category||el.dataset.repoCategory;
@@ -71,6 +69,7 @@
         el.querySelector('.repo-link')?.setAttribute('aria-label','View '+title+' repository on GitHub');
       }
       container.append(el);
+    if(g.id==='films' && container.childElementCount)container.style.removeProperty('display');
     }
   });
   window.cmsProjectDetails=map;

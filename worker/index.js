@@ -37,7 +37,17 @@ function normalize(raw){
  if(JSON.stringify(doc).length>MAX_BODY)throw Error('Portfolio content is too large.');
  return doc;
 }
-async function state(env){const row=await env.DB.prepare('SELECT version, document, updated_at FROM portfolio_state WHERE id = 1').first();return row?{version:row.version,document:JSON.parse(row.document),updated_at:row.updated_at}:{version:0,document:DEFAULT_DOCUMENT,updated_at:null};}
+// Migrate saved pre-cleanup documents without overwriting unrelated owner edits.
+function readDocument(serialized){
+ const doc=JSON.parse(serialized)
+ if(Object.hasOwn(doc.fields,'568_href')){
+  for(const key of Object.keys(doc.fields))if(!Object.hasOwn(DEFAULT_DOCUMENT.fields,key))delete doc.fields[key]
+  for(const key of ['635_text0','640_text0','564_text0'])doc.fields[key]=DEFAULT_DOCUMENT.fields[key]
+  doc.collections.films=doc.collections.films.filter(item=>!/^films-[1-8]$/.test(item.id))
+ }
+ return doc
+}
+async function state(env){const row=await env.DB.prepare('SELECT version, document, updated_at FROM portfolio_state WHERE id = 1').first();return row?{version:row.version,document:readDocument(row.document),updated_at:row.updated_at}:{version:0,document:DEFAULT_DOCUMENT,updated_at:null};}
 async function save(req,env){
  if(Number(req.headers.get('content-length')||0)>MAX_BODY)return error('Content is too large.',413);
  const raw=await req.text();if(raw.length>MAX_BODY)return error('Content is too large.',413);
@@ -110,7 +120,7 @@ export default {async fetch(req,env){
     const items=[];let cursor;do{const list=await env.BUCKET.list({prefix:'media/',limit:100,include:['customMetadata','httpMetadata'],cursor});for(const obj of list.objects)items.push({url:'/'+obj.key,name:obj.customMetadata?.name||obj.key.split('/').pop(),type:obj.customMetadata?.type||obj.httpMetadata?.contentType||'application/octet-stream',size:obj.size});cursor=list.truncated?list.cursor:undefined;}while(cursor&&items.length<1000);return json({items});
    }
    if(path==='/api/admin/history'&&req.method==='GET'){const r=await env.DB.prepare('SELECT version, updated_at FROM portfolio_versions ORDER BY version DESC LIMIT 100').all();return json({items:r.results||[]});}
-   if(path==='/api/admin/revision'&&req.method==='GET'){const v=Number(url.searchParams.get('version'));if(!Number.isInteger(v)||v<1)return error('Invalid version.');const row=await env.DB.prepare('SELECT version, document, updated_at FROM portfolio_versions WHERE version = ?').bind(v).first();return row?json({version:row.version,document:JSON.parse(row.document),updated_at:row.updated_at}):error('Version not found.',404);}
+   if(path==='/api/admin/revision'&&req.method==='GET'){const v=Number(url.searchParams.get('version'));if(!Number.isInteger(v)||v<1)return error('Invalid version.');const row=await env.DB.prepare('SELECT version, document, updated_at FROM portfolio_versions WHERE version = ?').bind(v).first();return row?json({version:row.version,document:readDocument(row.document),updated_at:row.updated_at}):error('Version not found.',404);}
    return error('Not found.',404);
   }
   if(path.startsWith('/media/')&&['GET','HEAD'].includes(req.method))return await serveMedia(req,env,path);
